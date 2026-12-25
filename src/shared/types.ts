@@ -74,3 +74,116 @@ export interface AuditLogDTO {
   reason: string | null;
   createdAt: string;
 }
+
+// --- Phase 2 DTOs ---
+
+export interface RigDTO {
+  id: number;
+  rigCode: string;
+  name: string;
+  model: string | null;
+  currentWorkshopId: number;
+  workshopCode: string;
+  workshopName: string;
+  isActive: boolean;
+  isSample: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SpatialPointType = 'BOREHOLE' | 'PIT' | 'TRENCH' | 'BOUNDARY';
+export type SpatialPointStatus = 'PLANNED' | 'ACTIVE' | 'COMPLETED' | 'SUSPENDED' | 'VOIDED';
+
+export const POINT_TYPE_FA: Record<SpatialPointType, string> = {
+  BOREHOLE: 'گمانه',
+  PIT: 'چاهک',
+  TRENCH: 'ترانشه',
+  BOUNDARY: 'مرز محدوده'
+};
+
+export const POINT_STATUS_FA: Record<SpatialPointStatus, string> = {
+  PLANNED: 'برنامه‌ریزی‌شده',
+  ACTIVE: 'در حال حفاری',
+  COMPLETED: 'خاتمه‌یافته',
+  SUSPENDED: 'متوقف',
+  VOIDED: 'باطل‌شده'
+};
+
+export interface SpatialPointDTO {
+  id: number;
+  pointCode: string;
+  pointType: SpatialPointType;
+  workshopId: number;
+  workshopCode: string;
+  workshopName: string;
+  lat: number;
+  lng: number;
+  utmZone: number;
+  utmX: number;
+  utmY: number;
+  elevationM: number;
+  targetDepthM: number | null;
+  currentDepthM: number;
+  dip: number | null;
+  azimuth: number | null;
+  status: SpatialPointStatus;
+  lockedRigId: number | null;
+  lockedRigCode: string | null;
+  notes: string | null;
+  isActive: boolean;
+  isSample: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type StaffJobRole = 'DRILLER' | 'ASSISTANT' | 'SUPERVISOR' | 'INSPECTOR' | 'OTHER';
+
+export const STAFF_ROLE_FA: Record<StaffJobRole, string> = {
+  DRILLER: 'حفار',
+  ASSISTANT: 'کمک‌حفار',
+  SUPERVISOR: 'سرپرست کارگاه',
+  INSPECTOR: 'ناظر زمین‌شناسی',
+  OTHER: 'پشتیبانی کارگاه'
+};
+
+export interface StaffDTO {
+  id: number;
+  personnelCode: string;
+  fullName: string;
+  jobRole: StaffJobRole;
+  workshopId: number;
+  workshopCode: string;
+  workshopName: string;
+  phone: string | null;
+  isActive: boolean;
+  isSample: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type DelayCategory = 'TECHNICAL' | 'GEOLOGY' | 'HSE' | 'LOGISTICS' | 'WEATHER' | 'CLIENT';
+
+export const DELAY_CATEGORY_FA: Record<DelayCategory, string> = {
+  TECHNICAL: 'فنی و دستگاه',
+  GEOLOGY: 'زمین‌شناسی و سازند',
+  HSE: 'ایمنی و HSE',
+  LOGISTICS: 'تدارکات و سوخت',
+  WEATHER: 'جوی و محیطی',
+  CLIENT: 'کارفرما و مجوز'
+};
+
+export interface DelayReasonDTO {
+  id: number;
+  title: string;
+  category: DelayCategory;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface ConsumableItemDTO {
+  id: number;
+  name: string;
+  unit: string;
+  isActive: boolean;
+  createdAt: string;
+}

@@ -15,3 +15,17 @@ database_id = "8bb35168-b091-42fc-bdd9-78bb549c5f29"
 
 [triggers]
 crons = ["0 2 * * *"]
+
+# --- STAGING ENV ---
+[env.staging]
+name = "almas-v2-staging"
+
+[env.staging.assets]
+directory = "./dist/client"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "almas-v2-db-staging"
+database_id = "544edea6-c9aa-438c-b593-ea94f749550f"

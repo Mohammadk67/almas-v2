@@ -59,13 +59,11 @@ function Phase1AppInner() {
   const [fontScale, setFontScale] = useState<FontScale>('md');
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Data collections (server is the single source of truth)
   const [workshops, setWorkshops] = useState<WorkshopDTO[]>([]);
   const [users, setUsers] = useState<AuthUserDTO[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogDTO[]>([]);
   const [snapshots, setSnapshots] = useState<BackupSnapshotItem[]>([]);
 
-  // Auth form states
   const [loginUsername, setLoginUsername] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [bsUsername, setBsUsername] = useState('');
@@ -74,12 +72,10 @@ function Phase1AppInner() {
   const [bsPassword, setBsPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Workshop modal form
   const [wsCode, setWsCode] = useState('');
   const [wsName, setWsName] = useState('');
   const [wsSample, setWsSample] = useState(false);
 
-  // User creation modal form
   const [uUsername, setUUsername] = useState('');
   const [uEmpCode, setUEmpCode] = useState('');
   const [uFullName, setUFullName] = useState('');
@@ -87,13 +83,11 @@ function Phase1AppInner() {
   const [uRole, setURole] = useState<RoleCode>('TECH');
   const [uWorkshopId, setUWorkshopId] = useState<string>('');
 
-  // Impersonation form
   const [impToggleReason, setImpToggleReason] = useState('');
   const [impTargetId, setImpTargetId] = useState<string>('');
   const [impReason, setImpReason] = useState('');
   const [impDuration, setImpDuration] = useState('15');
 
-  // Backup restore states
   const [uploadedBackupText, setUploadedBackupText] = useState('');
   const [uploadedFileName, setUploadedFileName] = useState('');
   const [backupValidation, setBackupValidation] = useState<BackupValidationState | null>(null);
@@ -102,6 +96,11 @@ function Phase1AppInner() {
   const showToast = useCallback((type: 'success' | 'error', text: string) => {
     setToast({ type, text });
     window.setTimeout(() => setToast(null), 4500);
+  }, []);
+
+  const handleTabChange = useCallback((nextTab: TabKey) => {
+    setActiveTab(nextTab);
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   useEffect(() => {
@@ -201,7 +200,7 @@ function Phase1AppInner() {
       });
       setUser(res.user);
       setLoginPassword('');
-      setActiveTab('workshops');
+      handleTabChange('workshops');
       showToast('success', `خوش آمدید، ${res.user.fullName}`);
     } catch (err) {
       showToast('error', err instanceof ApiError ? err.message : 'ورود ناموفق بود.');
@@ -237,7 +236,7 @@ function Phase1AppInner() {
       setWsSample(false);
       closeOverlay();
       if (user) await loadTabData('workshops', user);
-      showToast('success', 'کارگاه جدید در منبع حقیقت سرور ثبت شد.');
+      showToast('success', 'کارگاه جدید ثبت شد.');
     } catch (err) {
       showToast('error', err instanceof ApiError ? err.message : 'ثبت کارگاه انجام نشد.');
     } finally {
@@ -269,7 +268,7 @@ function Phase1AppInner() {
       setUWorkshopId('');
       closeOverlay();
       if (user) await loadTabData('users', user);
-      showToast('success', 'حساب کاربری فردی جدید با موفقیت ایجاد شد.');
+      showToast('success', 'حساب کاربری فردی جدید ایجاد شد.');
     } catch (err) {
       showToast('error', err instanceof ApiError ? err.message : 'ایجاد حساب کاربری انجام نشد.');
     } finally {
@@ -318,7 +317,7 @@ function Phase1AppInner() {
       });
       setUser(res.user);
       setImpReason('');
-      setActiveTab('workshops');
+      handleTabChange('workshops');
       closeOverlay();
       showToast('success', `نشست کنترل‌شده به جای ${res.user.fullName} آغاز شد.`);
     } catch (err) {
@@ -332,7 +331,7 @@ function Phase1AppInner() {
     try {
       await apiRequest('/api/v1/auth/impersonation/stop', { method: 'POST' });
       setUser(null);
-      showToast('success', 'نشست ورود جای کاربر پایان یافت و در دفتر رویداد ثبت شد. مجدداً وارد شوید.');
+      showToast('success', 'نشست ورود جای کاربر پایان یافت. مجدداً وارد شوید.');
     } catch (err) {
       showToast('error', err instanceof ApiError ? err.message : 'پایان نشست انجام نشد.');
     }
@@ -343,7 +342,7 @@ function Phase1AppInner() {
     try {
       await apiRequest('/api/v1/backups/create', { method: 'POST' });
       if (user) await loadTabData('backups', user);
-      showToast('success', 'پشتیبان جدید بدون رمز متن ساده در سرور ایجاد شد.');
+      showToast('success', 'پشتیبان جدید در سرور ایجاد شد.');
     } catch (err) {
       showToast('error', err instanceof ApiError ? err.message : 'ساخت پشتیبان انجام نشد.');
     } finally {
@@ -397,7 +396,7 @@ function Phase1AppInner() {
       setUploadedBackupText('');
       setUploadedFileName('');
       if (user) await loadTabData('backups', user);
-      showToast('success', 'بازیابی پس از گرفتن پشتیبان خودکار وضعیت فعلی با موفقیت انجام شد.');
+      showToast('success', 'بازیابی پس از گرفتن پشتیبان خودکار وضعیت فعلی انجام شد.');
     } catch (err) {
       showToast('error', err instanceof ApiError ? err.message : 'بازیابی رد شد.');
     } finally {
@@ -407,7 +406,7 @@ function Phase1AppInner() {
 
   const toastNode = toast ? (
     <div className={`toast-bar ${toast.type === 'success' ? 'toast-success' : 'toast-error'}`}>
-      {toast.type === 'success' ? <CheckCircle size={20} /> : <WarningCircle size={20} />}
+      {toast.type === 'success' ? <CheckCircle size={20} weight="bold" /> : <WarningCircle size={20} weight="bold" />}
       <span>{toast.text}</span>
     </div>
   ) : null;
@@ -417,7 +416,7 @@ function Phase1AppInner() {
       <div className="auth-center">
         <div className="auth-card" style={{ textAlign: 'center' }}>
           <ArrowsClockwise size={32} color="#1d4ed8" />
-          <p style={{ marginTop: 10, fontWeight: 700 }}>در حال اتصال به منبع حقیقت سرور...</p>
+          <p style={{ marginTop: 10, fontWeight: 700 }}>در حال اتصال به سرور...</p>
         </div>
       </div>
     );
@@ -439,8 +438,9 @@ function Phase1AppInner() {
           </div>
           <form onSubmit={handleBootstrap}>
             <div className="field-group">
-              <label className="field-label">نام و نام خانوادگی واقعی</label>
+              <label className="field-label" htmlFor="bs-fullname">نام و نام خانوادگی واقعی</label>
               <input
+                id="bs-fullname"
                 className="input"
                 required
                 minLength={2}
@@ -450,8 +450,9 @@ function Phase1AppInner() {
               />
             </div>
             <div className="field-group">
-              <label className="field-label">کد پرسنلی یکتا</label>
+              <label className="field-label" htmlFor="bs-emp">کد پرسنلی یکتا</label>
               <input
+                id="bs-emp"
                 className="input"
                 required
                 minLength={2}
@@ -462,8 +463,9 @@ function Phase1AppInner() {
               />
             </div>
             <div className="field-group">
-              <label className="field-label">نام کاربری (انگلیسی)</label>
+              <label className="field-label" htmlFor="bs-user">نام کاربری (انگلیسی)</label>
               <input
+                id="bs-user"
                 className="input"
                 required
                 minLength={3}
@@ -474,8 +476,9 @@ function Phase1AppInner() {
               />
             </div>
             <div className="field-group">
-              <label className="field-label">رمز عبور (حداقل ۸ کاراکتر)</label>
+              <label className="field-label" htmlFor="bs-pass">رمز عبور (حداقل ۸ کاراکتر)</label>
               <input
+                id="bs-pass"
                 className="input"
                 type="password"
                 required
@@ -502,16 +505,17 @@ function Phase1AppInner() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
             <ShieldCheck size={32} color="#1d4ed8" />
             <div>
-              <h1 style={{ fontSize: '1.15rem', fontWeight: 800 }}>سامانه نظارت حفاری مغزه‌گیری الماس</h1>
+              <h1 style={{ fontSize: '1.15rem', fontWeight: 800 }}>سامانه نظارت حفاری الماس</h1>
               <p style={{ fontSize: '0.82rem', color: 'var(--color-muted)' }}>
-                ورود با حساب کاربری فردی (فاز ۱ — منبع حقیقت واحد)
+                ورود با حساب کاربری فردی
               </p>
             </div>
           </div>
           <form onSubmit={handleLogin}>
             <div className="field-group">
-              <label className="field-label">نام کاربری</label>
+              <label className="field-label" htmlFor="login-user">نام کاربری</label>
               <input
+                id="login-user"
                 className="input"
                 required
                 dir="ltr"
@@ -521,8 +525,9 @@ function Phase1AppInner() {
               />
             </div>
             <div className="field-group">
-              <label className="field-label">رمز عبور</label>
+              <label className="field-label" htmlFor="login-pass">رمز عبور</label>
               <input
+                id="login-pass"
                 className="input"
                 type="password"
                 required
@@ -541,16 +546,20 @@ function Phase1AppInner() {
     );
   }
 
-  const navItems: { key: TabKey; label: string; icon: JSX.Element; visible: boolean }[] = [
-    { key: 'workshops', label: 'کارگاه‌ها', icon: <Buildings size={20} />, visible: true },
-    { key: 'users', label: 'حساب‌های فردی', icon: <Users size={20} />, visible: user.roleCode === 'ADM' },
+  const isFieldRole = ['TECH', 'DSUP', 'INSP'].includes(user.roleCode);
+  const iconWeight = isFieldRole ? 'bold' : 'duotone';
+
+  const navItems: { key: TabKey; label: string; shortLabel: string; icon: JSX.Element; visible: boolean }[] = [
+    { key: 'workshops', label: 'کارگاه‌ها', shortLabel: 'کارگاه‌ها', icon: <Buildings size={20} weight={iconWeight} />, visible: true },
+    { key: 'users', label: 'حساب‌های فردی', shortLabel: 'کاربران', icon: <Users size={20} weight={iconWeight} />, visible: user.roleCode === 'ADM' },
     {
       key: 'audit',
       label: 'دفتر رویداد ممیزی',
-      icon: <ClockCounterClockwise size={20} />,
+      shortLabel: 'ممیزی',
+      icon: <ClockCounterClockwise size={20} weight={iconWeight} />,
       visible: ['ADM', 'CEO', 'MINE', 'EXP'].includes(user.roleCode)
     },
-    { key: 'backups', label: 'پشتیبان و بازیابی', icon: <Database size={20} />, visible: user.roleCode === 'ADM' }
+    { key: 'backups', label: 'پشتیبان و بازیابی', shortLabel: 'پشتیبان', icon: <Database size={20} weight={iconWeight} />, visible: user.roleCode === 'ADM' }
   ];
 
   const visibleNav = navItems.filter((item) => item.visible);
@@ -559,12 +568,12 @@ function Phase1AppInner() {
     <div className="app-shell">
       {toastNode}
 
-      <aside className="sidebar">
+      <aside className="sidebar" aria-label="ناوبری اصلی دسکتاپ">
         <div className="brand-box">
-          <ShieldCheck size={28} color="#60a5fa" />
+          <ShieldCheck size={28} color="#60a5fa" weight="duotone" />
           <div>
             <div className="brand-title">سامانه الماس v2</div>
-            <div className="brand-sub">فاز ۱ — منبع حقیقت و امنیت</div>
+            <div className="brand-sub">نظارت حفاری مغزه‌گیری</div>
           </div>
         </div>
 
@@ -573,8 +582,9 @@ function Phase1AppInner() {
             <button
               key={item.key}
               type="button"
+              data-tab-btn={item.key}
               className={`nav-btn ${activeTab === item.key ? 'active' : ''}`}
-              onClick={() => setActiveTab(item.key)}
+              onClick={() => handleTabChange(item.key)}
             >
               {item.icon}
               <span>{item.label}</span>
@@ -583,7 +593,7 @@ function Phase1AppInner() {
         </nav>
 
         <button type="button" className="btn btn-danger" onClick={handleLogout}>
-          <SignOut size={18} />
+          <SignOut size={18} weight="bold" />
           <span>خروج از حساب</span>
         </button>
       </aside>
@@ -592,7 +602,7 @@ function Phase1AppInner() {
         {user.impersonation && (
           <div className="imp-banner">
             <span>
-              حالت ورود جای کاربر فعال است — مدیر: {user.impersonation.adminFullName} | دلیل:{' '}
+              ورود جای کاربر فعال — مدیر: {user.impersonation.adminFullName} | دلیل:{' '}
               {user.impersonation.reason} | انقضا:{' '}
               {new Date(user.impersonation.expiresAt).toLocaleTimeString('fa-IR')}
             </span>
@@ -604,17 +614,19 @@ function Phase1AppInner() {
 
         <header className="topbar">
           <div className="user-meta">
-            <strong>{user.fullName}</strong>
-            <span className="badge badge-primary">{user.roleTitleFa}</span>
-            <span className="badge badge-success">
-              {user.scopeType === 'ALL'
-                ? 'محدوده: کل کارگاه‌ها'
-                : `کارگاه: ${user.workshopCode ?? ''} - ${user.workshopName ?? ''}`}
-            </span>
+            <span className="user-name">{user.fullName}</span>
+            <div className="user-submeta">
+              <span className="badge badge-primary">{user.roleTitleFa}</span>
+              <span className="badge badge-success">
+                {user.scopeType === 'ALL'
+                  ? 'کل کارگاه‌ها'
+                  : `${user.workshopCode ?? ''} - ${user.workshopName ?? ''}`}
+              </span>
+            </div>
           </div>
 
           <div className="topbar-actions">
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+            <div className="desktop-font-controls">
               <TextAa size={18} color="#475569" />
               {(['sm', 'md', 'lg'] as FontScale[]).map((sc) => (
                 <button
@@ -627,16 +639,32 @@ function Phase1AppInner() {
                 </button>
               ))}
             </div>
+
             <button
               type="button"
-              className="btn btn-outline btn-sm"
-              onClick={() => void loadTabData(activeTab, user)}
+              className="btn btn-outline btn-sm btn-icon mobile-font-trigger"
+              onClick={() => openOverlay('font-settings')}
+              aria-label="تنظیم اندازه فونت"
             >
-              <ArrowsClockwise size={16} />
-              <span>تازه‌سازی</span>
+              <TextAa size={18} weight="bold" />
             </button>
-            <button type="button" className="btn btn-danger btn-sm" onClick={handleLogout}>
-              <SignOut size={16} />
+
+            <button
+              type="button"
+              className="btn btn-outline btn-sm btn-icon"
+              onClick={() => void loadTabData(activeTab, user)}
+              aria-label="تازه‌سازی"
+            >
+              <ArrowsClockwise size={18} weight="bold" />
+            </button>
+
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              onClick={handleLogout}
+              aria-label="خروج"
+            >
+              <SignOut size={16} weight="bold" />
               <span>خروج</span>
             </button>
           </div>
@@ -644,273 +672,412 @@ function Phase1AppInner() {
 
         <main className="content-body">
           {activeTab === 'workshops' && (
-            <section className="card">
+            <section className="card" data-tab-panel="workshops">
               <div className="card-header">
-                <div className="card-title">
-                  <Buildings size={22} color="#1d4ed8" />
-                  <span>فهرست کارگاه‌های مجاز (منبع حقیقت سمت سرور)</span>
-                </div>
+                <h1 className="card-title">
+                  <Buildings size={22} color="#1d4ed8" weight={iconWeight} />
+                  <span>کارگاه‌های مجاز</span>
+                </h1>
                 {user.roleCode === 'ADM' && (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => openOverlay('create-workshop')}
-                  >
-                    <Plus size={18} />
-                    <span>افزودن کارگاه</span>
-                  </button>
+                  <div className="card-header-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => openOverlay('create-workshop')}
+                    >
+                      <Plus size={18} weight="bold" />
+                      <span>افزودن کارگاه</span>
+                    </button>
+                  </div>
                 )}
               </div>
 
               {workshops.length === 0 ? (
                 <div className="empty-state">هنوز هیچ کارگاهی در محدوده دسترسی شما ثبت نشده است.</div>
               ) : (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>شناسه</th>
-                        <th>کد یکتا</th>
-                        <th>نام کارگاه</th>
-                        <th>برچسب داده</th>
-                        <th>وضعیت</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {workshops.map((w) => (
-                        <tr key={w.id}>
-                          <td>{w.id}</td>
-                          <td dir="ltr" style={{ fontWeight: 700 }}>
-                            {w.code}
-                          </td>
-                          <td>{w.name}</td>
-                          <td>
+                <>
+                  <div className="mobile-card-list">
+                    {workshops.map((w) => (
+                      <article className="record-card" key={w.id}>
+                        <div className="record-card-head">
+                          <strong>{w.name}</strong>
+                          <span className="badge badge-primary" dir="ltr">{w.code}</span>
+                        </div>
+                        <div className="record-card-grid">
+                          <div className="record-row">
+                            <span className="record-key">شناسه</span>
+                            <span className="record-val">{w.id}</span>
+                          </div>
+                          <div className="record-row">
+                            <span className="record-key">نوع داده</span>
                             <span className={`badge ${w.isSample ? 'badge-warning' : 'badge-primary'}`}>
                               {w.isSample ? 'داده نمونه' : 'داده واقعی'}
                             </span>
-                          </td>
-                          <td>
+                          </div>
+                          <div className="record-row">
+                            <span className="record-key">وضعیت</span>
                             <span className={`badge ${w.isActive ? 'badge-success' : 'badge-danger'}`}>
                               {w.isActive ? 'فعال' : 'غیرفعال'}
                             </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-
-          {activeTab === 'users' && user.roleCode === 'ADM' && (
-            <>
-              <section className="card">
-                <div className="card-header">
-                  <div className="card-title">
-                    <Users size={22} color="#1d4ed8" />
-                    <span>مدیریت حساب‌های فردی</span>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
                   </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline"
-                      onClick={() => openOverlay('toggle-impersonation')}
-                    >
-                      <UserSwitch size={18} />
-                      <span>
-                        ورود جای کاربر: {impersonationEnabled ? 'روشن (موقت)' : 'خاموش (پیش‌فرض)'}
-                      </span>
-                    </button>
-                    {impersonationEnabled && (
-                      <button
-                        type="button"
-                        className="btn btn-primary"
-                        onClick={() => openOverlay('start-impersonation')}
-                      >
-                        <UserSwitch size={18} />
-                        <span>شروع ورود جای کاربر</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={() => openOverlay('create-user')}
-                    >
-                      <Plus size={18} />
-                      <span>حساب فردی جدید</span>
-                    </button>
-                  </div>
-                </div>
 
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>شناسه</th>
-                        <th>نام واقعی</th>
-                        <th>نام کاربری</th>
-                        <th>کد پرسنلی</th>
-                        <th>نقش</th>
-                        <th>محدوده کارگاه</th>
-                        <th>وضعیت</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {users.map((u) => (
-                        <tr key={u.id}>
-                          <td>{u.id}</td>
-                          <td>
-                            <strong>{u.fullName}</strong>
-                          </td>
-                          <td dir="ltr">{u.username}</td>
-                          <td dir="ltr">{u.employeeCode}</td>
-                          <td>{u.roleTitleFa}</td>
-                          <td>
-                            {u.scopeType === 'ALL'
-                              ? 'کل کارگاه‌ها'
-                              : `${u.workshopCode ?? ''} - ${u.workshopName ?? ''}`}
-                          </td>
-                          <td>
-                            <span className={`badge ${u.isActive ? 'badge-success' : 'badge-danger'}`}>
-                              {u.isActive ? 'فعال' : 'غیرفعال'}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            </>
-          )}
-
-          {activeTab === 'audit' && ['ADM', 'CEO', 'MINE', 'EXP'].includes(user.roleCode) && (
-            <section className="card">
-              <div className="card-header">
-                <div className="card-title">
-                  <ClockCounterClockwise size={22} color="#1d4ed8" />
-                  <span>دفتر رویداد ممیزی (Append-Only — غیرقابل ویرایش و حذف)</span>
-                </div>
-              </div>
-
-              {auditLogs.length === 0 ? (
-                <div className="empty-state">هنوز رویدادی ثبت نشده است.</div>
-              ) : (
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>زمان</th>
-                        <th>شخص واقعی</th>
-                        <th>نقش</th>
-                        <th>ورود جای کاربر توسط</th>
-                        <th>عملیات</th>
-                        <th>موجودیت</th>
-                        <th>دلیل</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {auditLogs.map((log) => (
-                        <tr key={log.id}>
-                          <td>{log.id}</td>
-                          <td dir="ltr">{new Date(log.createdAt).toLocaleString('fa-IR')}</td>
-                          <td>{log.actorFullName}</td>
-                          <td>{log.actorRole}</td>
-                          <td>{log.impersonatedByUserId ?? '—'}</td>
-                          <td dir="ltr" style={{ fontWeight: 700 }}>
-                            {log.action}
-                          </td>
-                          <td dir="ltr">
-                            {log.entityType}#{log.entityId}
-                          </td>
-                          <td>{log.reason ?? '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-
-          {activeTab === 'backups' && user.roleCode === 'ADM' && (
-            <>
-              <section className="card">
-                <div className="card-header">
-                  <div className="card-title">
-                    <Database size={22} color="#1d4ed8" />
-                    <span>پشتیبان‌گیری امن سمت سرور (بدون رمز عبور متن ساده)</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleCreateBackup}
-                    disabled={submitting}
-                  >
-                    <Plus size={18} />
-                    <span>ایجاد پشتیبان دستی</span>
-                  </button>
-                </div>
-
-                {snapshots.length === 0 ? (
-                  <div className="empty-state">هنوز هیچ پشتیبانی ثبت نشده است.</div>
-                ) : (
-                  <div className="table-wrap">
+                  <div className="desktop-table table-wrap">
                     <table>
                       <thead>
                         <tr>
                           <th>شناسه</th>
-                          <th>نوع</th>
-                          <th>نسخه اسکیما</th>
-                          <th>شمارش رکوردها</th>
-                          <th>تاریخ ایجاد</th>
-                          <th>دانلود</th>
+                          <th>کد یکتا</th>
+                          <th>نام کارگاه</th>
+                          <th>برچسب داده</th>
+                          <th>وضعیت</th>
                         </tr>
                       </thead>
                       <tbody>
-                        {snapshots.map((s) => (
-                          <tr key={s.id}>
-                            <td>{s.id}</td>
+                        {workshops.map((w) => (
+                          <tr key={w.id}>
+                            <td>{w.id}</td>
+                            <td dir="ltr" style={{ fontWeight: 700 }}>{w.code}</td>
+                            <td>{w.name}</td>
                             <td>
-                              <span className="badge badge-primary">{s.backupType}</span>
+                              <span className={`badge ${w.isSample ? 'badge-warning' : 'badge-primary'}`}>
+                                {w.isSample ? 'داده نمونه' : 'داده واقعی'}
+                              </span>
                             </td>
-                            <td dir="ltr">{s.schemaVersion}</td>
-                            <td dir="ltr">
-                              W:{s.recordCounts.workshops ?? 0} | U:{s.recordCounts.users ?? 0} | A:
-                              {s.recordCounts.audit_logs ?? 0}
-                            </td>
-                            <td dir="ltr">{new Date(s.createdAt).toLocaleString('fa-IR')}</td>
                             <td>
-                              <a
-                                className="btn btn-outline btn-sm"
-                                href={`/api/v1/backups/${s.id}/download`}
-                                style={{ textDecoration: 'none' }}
-                              >
-                                <DownloadSimple size={16} />
-                                <span>دانلود JSON</span>
-                              </a>
+                              <span className={`badge ${w.isActive ? 'badge-success' : 'badge-danger'}`}>
+                                {w.isActive ? 'فعال' : 'غیرفعال'}
+                              </span>
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
+                </>
+              )}
+            </section>
+          )}
+
+          {activeTab === 'users' && user.roleCode === 'ADM' && (
+            <section className="card" data-tab-panel="users">
+              <div className="card-header">
+                <h1 className="card-title">
+                  <Users size={22} color="#1d4ed8" weight={iconWeight} />
+                  <span>مدیریت حساب‌های فردی</span>
+                </h1>
+                <div className="card-header-actions">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => openOverlay('toggle-impersonation')}
+                  >
+                    <UserSwitch size={18} />
+                    <span>ورود جای کاربر: {impersonationEnabled ? 'روشن' : 'خاموش'}</span>
+                  </button>
+                  {impersonationEnabled && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => openOverlay('start-impersonation')}
+                    >
+                      <UserSwitch size={18} />
+                      <span>شروع ورود جای کاربر</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm"
+                    onClick={() => openOverlay('create-user')}
+                  >
+                    <Plus size={18} weight="bold" />
+                    <span>حساب فردی جدید</span>
+                  </button>
+                </div>
+              </div>
+
+              {users.length === 0 ? (
+                <div className="empty-state">کاربری یافت نشد.</div>
+              ) : (
+                <>
+                  <div className="mobile-card-list">
+                    {users.map((u) => (
+                      <article className="record-card" key={u.id}>
+                        <div className="record-card-head">
+                          <strong>{u.fullName}</strong>
+                          <span className={`badge ${u.isActive ? 'badge-success' : 'badge-danger'}`}>
+                            {u.isActive ? 'فعال' : 'غیرفعال'}
+                          </span>
+                        </div>
+                        <div className="record-card-grid">
+                          <div className="record-row">
+                            <span className="record-key">نقش</span>
+                            <span className="record-val">{u.roleTitleFa}</span>
+                          </div>
+                          <div className="record-row">
+                            <span className="record-key">نام کاربری</span>
+                            <span className="record-val" dir="ltr">{u.username}</span>
+                          </div>
+                          <div className="record-row">
+                            <span className="record-key">کد پرسنلی</span>
+                            <span className="record-val" dir="ltr">{u.employeeCode}</span>
+                          </div>
+                          <div className="record-row">
+                            <span className="record-key">محدوده</span>
+                            <span className="record-val">
+                              {u.scopeType === 'ALL'
+                                ? 'کل کارگاه‌ها'
+                                : `${u.workshopCode ?? ''} - ${u.workshopName ?? ''}`}
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  <div className="desktop-table table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>شناسه</th>
+                          <th>نام واقعی</th>
+                          <th>نام کاربری</th>
+                          <th>کد پرسنلی</th>
+                          <th>نقش</th>
+                          <th>محدوده کارگاه</th>
+                          <th>وضعیت</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {users.map((u) => (
+                          <tr key={u.id}>
+                            <td>{u.id}</td>
+                            <td><strong>{u.fullName}</strong></td>
+                            <td dir="ltr">{u.username}</td>
+                            <td dir="ltr">{u.employeeCode}</td>
+                            <td>{u.roleTitleFa}</td>
+                            <td>
+                              {u.scopeType === 'ALL'
+                                ? 'کل کارگاه‌ها'
+                                : `${u.workshopCode ?? ''} - ${u.workshopName ?? ''}`}
+                            </td>
+                            <td>
+                              <span className={`badge ${u.isActive ? 'badge-success' : 'badge-danger'}`}>
+                                {u.isActive ? 'فعال' : 'غیرفعال'}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          {activeTab === 'audit' && ['ADM', 'CEO', 'MINE', 'EXP'].includes(user.roleCode) && (
+            <section className="card" data-tab-panel="audit">
+              <div className="card-header">
+                <h1 className="card-title">
+                  <ClockCounterClockwise size={22} color="#1d4ed8" weight={iconWeight} />
+                  <span>دفتر رویداد ممیزی</span>
+                </h1>
+              </div>
+
+              {auditLogs.length === 0 ? (
+                <div className="empty-state">هنوز رویدادی ثبت نشده است.</div>
+              ) : (
+                <>
+                  <div className="mobile-card-list">
+                    {auditLogs.map((log) => (
+                      <article className="record-card" key={log.id}>
+                        <div className="record-card-head">
+                          <span className="badge badge-primary" dir="ltr">{log.action}</span>
+                          <span style={{ fontSize: '0.78rem', color: 'var(--color-muted)' }} dir="ltr">
+                            #{log.id}
+                          </span>
+                        </div>
+                        <div className="record-card-grid">
+                          <div className="record-row">
+                            <span className="record-key">شخص واقعی</span>
+                            <span className="record-val">{log.actorFullName} ({log.actorRole})</span>
+                          </div>
+                          <div className="record-row">
+                            <span className="record-key">موجودیت</span>
+                            <span className="record-val" dir="ltr">{log.entityType}#{log.entityId}</span>
+                          </div>
+                          <div className="record-row">
+                            <span className="record-key">زمان</span>
+                            <span className="record-val" dir="ltr">
+                              {new Date(log.createdAt).toLocaleString('fa-IR')}
+                            </span>
+                          </div>
+                          {log.impersonatedByUserId !== null && (
+                            <div className="record-row">
+                              <span className="record-key">ورود جای کاربر توسط</span>
+                              <span className="record-val">#{log.impersonatedByUserId}</span>
+                            </div>
+                          )}
+                          {log.reason && (
+                            <div className="record-row">
+                              <span className="record-key">دلیل</span>
+                              <span className="record-val">{log.reason}</span>
+                            </div>
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+
+                  <div className="desktop-table table-wrap">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th>زمان</th>
+                          <th>شخص واقعی</th>
+                          <th>نقش</th>
+                          <th>جای کاربر</th>
+                          <th>عملیات</th>
+                          <th>موجودیت</th>
+                          <th>دلیل</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {auditLogs.map((log) => (
+                          <tr key={log.id}>
+                            <td>{log.id}</td>
+                            <td dir="ltr">{new Date(log.createdAt).toLocaleString('fa-IR')}</td>
+                            <td>{log.actorFullName}</td>
+                            <td>{log.actorRole}</td>
+                            <td>{log.impersonatedByUserId ?? '—'}</td>
+                            <td dir="ltr" style={{ fontWeight: 700 }}>{log.action}</td>
+                            <td dir="ltr">{log.entityType}#{log.entityId}</td>
+                            <td>{log.reason ?? '—'}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          {activeTab === 'backups' && user.roleCode === 'ADM' && (
+            <div data-tab-panel="backups">
+              <section className="card">
+                <div className="card-header">
+                  <h1 className="card-title">
+                    <Database size={22} color="#1d4ed8" weight={iconWeight} />
+                    <span>پشتیبان‌گیری امن سمت سرور</span>
+                  </h1>
+                  <div className="card-header-actions">
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={handleCreateBackup}
+                      disabled={submitting}
+                    >
+                      <Plus size={18} weight="bold" />
+                      <span>ایجاد پشتیبان دستی</span>
+                    </button>
+                  </div>
+                </div>
+
+                {snapshots.length === 0 ? (
+                  <div className="empty-state">هنوز هیچ پشتیبانی ثبت نشده است.</div>
+                ) : (
+                  <>
+                    <div className="mobile-card-list">
+                      {snapshots.map((s) => (
+                        <article className="record-card" key={s.id}>
+                          <div className="record-card-head">
+                            <span className="badge badge-primary">{s.backupType}</span>
+                            <span dir="ltr" style={{ fontSize: '0.8rem' }}>
+                              {new Date(s.createdAt).toLocaleString('fa-IR')}
+                            </span>
+                          </div>
+                          <div className="record-card-grid">
+                            <div className="record-row">
+                              <span className="record-key">نسخه</span>
+                              <span className="record-val" dir="ltr">{s.schemaVersion}</span>
+                            </div>
+                            <div className="record-row">
+                              <span className="record-key">شمارش</span>
+                              <span className="record-val" dir="ltr">
+                                W:{s.recordCounts.workshops ?? 0} | U:{s.recordCounts.users ?? 0} | A:{s.recordCounts.audit_logs ?? 0}
+                              </span>
+                            </div>
+                          </div>
+                          <a
+                            className="btn btn-outline btn-sm"
+                            href={`/api/v1/backups/${s.id}/download`}
+                            style={{ textDecoration: 'none' }}
+                          >
+                            <DownloadSimple size={16} />
+                            <span>دانلود JSON</span>
+                          </a>
+                        </article>
+                      ))}
+                    </div>
+
+                    <div className="desktop-table table-wrap">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>شناسه</th>
+                            <th>نوع</th>
+                            <th>نسخه اسکیما</th>
+                            <th>شمارش رکوردها</th>
+                            <th>تاریخ ایجاد</th>
+                            <th>دانلود</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {snapshots.map((s) => (
+                            <tr key={s.id}>
+                              <td>{s.id}</td>
+                              <td><span className="badge badge-primary">{s.backupType}</span></td>
+                              <td dir="ltr">{s.schemaVersion}</td>
+                              <td dir="ltr">
+                                W:{s.recordCounts.workshops ?? 0} | U:{s.recordCounts.users ?? 0} | A:{s.recordCounts.audit_logs ?? 0}
+                              </td>
+                              <td dir="ltr">{new Date(s.createdAt).toLocaleString('fa-IR')}</td>
+                              <td>
+                                <a
+                                  className="btn btn-outline btn-sm"
+                                  href={`/api/v1/backups/${s.id}/download`}
+                                  style={{ textDecoration: 'none' }}
+                                >
+                                  <DownloadSimple size={16} />
+                                  <span>دانلود JSON</span>
+                                </a>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
               </section>
 
               <section className="card">
                 <div className="card-header">
-                  <div className="card-title">
-                    <UploadSimple size={22} color="#059669" />
-                    <span>اعتبارسنجی و بازیابی امن از فایل پشتیبان</span>
-                  </div>
+                  <h2 className="card-title">
+                    <UploadSimple size={22} color="#059669" weight={iconWeight} />
+                    <span>اعتبارسنجی و بازیابی امن</span>
+                  </h2>
                 </div>
 
                 <div className="field-group">
-                  <label className="field-label">انتخاب فایل پشتیبان (.json)</label>
-                  <input type="file" accept=".json,application/json" onChange={handleBackupFileChange} />
+                  <label className="field-label" htmlFor="backup-file">انتخاب فایل پشتیبان (.json)</label>
+                  <input id="backup-file" type="file" accept=".json,application/json" onChange={handleBackupFileChange} />
                   {uploadedFileName && (
                     <span style={{ fontSize: '0.84rem', color: 'var(--color-muted)' }}>
                       فایل انتخاب‌شده: {uploadedFileName}
@@ -952,14 +1119,15 @@ function Phase1AppInner() {
                         </p>
                         <form onSubmit={handleRestoreBackup} style={{ marginTop: 12 }}>
                           <div className="field-group">
-                            <label className="field-label">دلیل اجباری بازیابی (حداقل ۵ کاراکتر)</label>
+                            <label className="field-label" htmlFor="restore-reason">دلیل اجباری بازیابی (حداقل ۵ کاراکتر)</label>
                             <input
+                              id="restore-reason"
                               className="input"
                               required
                               minLength={5}
                               value={restoreReason}
                               onChange={(e) => setRestoreReason(e.target.value)}
-                              placeholder="مثال: اجرای تست بازیابی فاز ۱"
+                              placeholder="مثال: اجرای تست بازیابی"
                             />
                           </div>
                           <button type="submit" className="btn btn-success" disabled={submitting}>
@@ -969,7 +1137,7 @@ function Phase1AppInner() {
                       </div>
                     ) : (
                       <div>
-                        <strong>فایل پشتیبان رد شد (هیچ تغییری روی دیتابیس اعمال نشد):</strong>
+                        <strong>فایل پشتیبان رد شد:</strong>
                         <ul style={{ marginTop: 8, paddingRight: 18 }}>
                           {backupValidation.errors.map((er, idx) => (
                             <li key={idx}>{er}</li>
@@ -980,31 +1148,52 @@ function Phase1AppInner() {
                   </div>
                 )}
               </section>
-            </>
+            </div>
           )}
         </main>
 
-        <nav className="mobile-bottom-nav">
+        <nav className="mobile-bottom-nav" aria-label="ناوبری پایین موبایل">
           {visibleNav.map((item) => (
             <button
               key={item.key}
               type="button"
+              data-mobile-tab-btn={item.key}
               className={`mobile-nav-item ${activeTab === item.key ? 'active' : ''}`}
-              onClick={() => setActiveTab(item.key)}
+              onClick={() => handleTabChange(item.key)}
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span>{item.shortLabel}</span>
             </button>
           ))}
         </nav>
       </div>
 
-      {/* Managed Modals via Centralized Overlay Manager */}
+      {/* مدال تنظیم اندازه فونت در موبایل */}
+      <ManagedModal id="font-settings" title="تنظیم اندازه فونت">
+        <div style={{ display: 'flex', gap: 8 }}>
+          {(['sm', 'md', 'lg'] as FontScale[]).map((sc) => (
+            <button
+              key={sc}
+              type="button"
+              className={`btn ${fontScale === sc ? 'btn-primary' : 'btn-outline'}`}
+              style={{ flex: 1 }}
+              onClick={() => {
+                setFontScale(sc);
+                closeOverlay();
+              }}
+            >
+              {sc === 'sm' ? 'کوچک' : sc === 'md' ? 'عادی' : 'بزرگ'}
+            </button>
+          ))}
+        </div>
+      </ManagedModal>
+
       <ManagedModal id="create-workshop" title="ثبت کارگاه جدید">
         <form onSubmit={handleCreateWorkshop}>
           <div className="field-group">
-            <label className="field-label">کد یکتای کارگاه (انگلیسی)</label>
+            <label className="field-label" htmlFor="ws-code">کد یکتای کارگاه (انگلیسی)</label>
             <input
+              id="ws-code"
               className="input"
               required
               dir="ltr"
@@ -1014,8 +1203,9 @@ function Phase1AppInner() {
             />
           </div>
           <div className="field-group">
-            <label className="field-label">نام کامل کارگاه</label>
+            <label className="field-label" htmlFor="ws-name">نام کامل کارگاه</label>
             <input
+              id="ws-name"
               className="input"
               required
               value={wsName}
@@ -1025,7 +1215,7 @@ function Phase1AppInner() {
           </div>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
             <input type="checkbox" checked={wsSample} onChange={(e) => setWsSample(e.target.checked)} />
-            <span>برچسب داده نمونه آزمایشی (is_sample)</span>
+            <span>برچسب داده نمونه آزمایشی</span>
           </label>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
             ذخیره کارگاه
@@ -1036,53 +1226,24 @@ function Phase1AppInner() {
       <ManagedModal id="create-user" title="ایجاد حساب کاربری فردی">
         <form onSubmit={handleCreateUser}>
           <div className="field-group">
-            <label className="field-label">نام و نام خانوادگی واقعی</label>
-            <input
-              className="input"
-              required
-              value={uFullName}
-              onChange={(e) => setUFullName(e.target.value)}
-            />
+            <label className="field-label" htmlFor="u-fullname">نام و نام خانوادگی واقعی</label>
+            <input id="u-fullname" className="input" required value={uFullName} onChange={(e) => setUFullName(e.target.value)} />
           </div>
           <div className="field-group">
-            <label className="field-label">کد پرسنلی یکتا</label>
-            <input
-              className="input"
-              required
-              dir="ltr"
-              value={uEmpCode}
-              onChange={(e) => setUEmpCode(e.target.value)}
-            />
+            <label className="field-label" htmlFor="u-emp">کد پرسنلی یکتا</label>
+            <input id="u-emp" className="input" required dir="ltr" value={uEmpCode} onChange={(e) => setUEmpCode(e.target.value)} />
           </div>
           <div className="field-group">
-            <label className="field-label">نام کاربری (انگلیسی)</label>
-            <input
-              className="input"
-              required
-              dir="ltr"
-              value={uUsername}
-              onChange={(e) => setUUsername(e.target.value)}
-            />
+            <label className="field-label" htmlFor="u-username">نام کاربری (انگلیسی)</label>
+            <input id="u-username" className="input" required dir="ltr" value={uUsername} onChange={(e) => setUUsername(e.target.value)} />
           </div>
           <div className="field-group">
-            <label className="field-label">رمز عبور (حداقل ۸ کاراکتر)</label>
-            <input
-              className="input"
-              type="password"
-              required
-              minLength={8}
-              dir="ltr"
-              value={uPassword}
-              onChange={(e) => setUPassword(e.target.value)}
-            />
+            <label className="field-label" htmlFor="u-pass">رمز عبور (حداقل ۸ کاراکتر)</label>
+            <input id="u-pass" className="input" type="password" required minLength={8} dir="ltr" value={uPassword} onChange={(e) => setUPassword(e.target.value)} />
           </div>
           <div className="field-group">
-            <label className="field-label">نقش سازمانی</label>
-            <select
-              className="input"
-              value={uRole}
-              onChange={(e) => setURole(e.target.value as RoleCode)}
-            >
+            <label className="field-label" htmlFor="u-role">نقش سازمانی</label>
+            <select id="u-role" className="input" value={uRole} onChange={(e) => setURole(e.target.value as RoleCode)}>
               {(Object.keys(ROLE_META) as RoleCode[]).map((rc) => (
                 <option key={rc} value={rc}>
                   {ROLE_META[rc].titleFa} ({rc})
@@ -1092,13 +1253,8 @@ function Phase1AppInner() {
           </div>
           {ROLE_META[uRole].defaultScope === 'WORKSHOP' && (
             <div className="field-group">
-              <label className="field-label">کارگاه اختصاصی (اجباری)</label>
-              <select
-                className="input"
-                required
-                value={uWorkshopId}
-                onChange={(e) => setUWorkshopId(e.target.value)}
-              >
+              <label className="field-label" htmlFor="u-ws">کارگاه اختصاصی (اجباری)</label>
+              <select id="u-ws" className="input" required value={uWorkshopId} onChange={(e) => setUWorkshopId(e.target.value)}>
                 <option value="">-- انتخاب کارگاه --</option>
                 {workshops.map((w) => (
                   <option key={w.id} value={w.id}>
@@ -1120,14 +1276,14 @@ function Phase1AppInner() {
       >
         <form onSubmit={handleToggleImpersonationSetting}>
           <div className="field-group">
-            <label className="field-label">دلیل اجباری تغییر تنظیم امنیتی (حداقل ۵ کاراکتر)</label>
+            <label className="field-label" htmlFor="imp-toggle-reason">دلیل اجباری (حداقل ۵ کاراکتر)</label>
             <input
+              id="imp-toggle-reason"
               className="input"
               required
               minLength={5}
               value={impToggleReason}
               onChange={(e) => setImpToggleReason(e.target.value)}
-              placeholder="مثال: بررسی خطای گزارش‌شده توسط کاربر کارگاه ۱"
             />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
@@ -1139,13 +1295,8 @@ function Phase1AppInner() {
       <ManagedModal id="start-impersonation" title="ورود کنترل‌شده جای کاربر دیگر">
         <form onSubmit={handleStartImpersonation}>
           <div className="field-group">
-            <label className="field-label">کاربر مقصد</label>
-            <select
-              className="input"
-              required
-              value={impTargetId}
-              onChange={(e) => setImpTargetId(e.target.value)}
-            >
+            <label className="field-label" htmlFor="imp-target">کاربر مقصد</label>
+            <select id="imp-target" className="input" required value={impTargetId} onChange={(e) => setImpTargetId(e.target.value)}>
               <option value="">-- انتخاب کاربر --</option>
               {users
                 .filter((u) => u.id !== user.id && u.isActive)
@@ -1157,30 +1308,15 @@ function Phase1AppInner() {
             </select>
           </div>
           <div className="field-group">
-            <label className="field-label">دلیل اجباری (حداقل ۵ کاراکتر)</label>
-            <input
-              className="input"
-              required
-              minLength={5}
-              value={impReason}
-              onChange={(e) => setImpReason(e.target.value)}
-              placeholder="مثال: تست دسترسی کارگاه با حضور مالک"
-            />
+            <label className="field-label" htmlFor="imp-reason">دلیل اجباری (حداقل ۵ کاراکتر)</label>
+            <input id="imp-reason" className="input" required minLength={5} value={impReason} onChange={(e) => setImpReason(e.target.value)} />
           </div>
           <div className="field-group">
-            <label className="field-label">مدت محدود نشست (۵ تا ۳۰ دقیقه)</label>
-            <input
-              className="input"
-              type="number"
-              min={5}
-              max={30}
-              required
-              value={impDuration}
-              onChange={(e) => setImpDuration(e.target.value)}
-            />
+            <label className="field-label" htmlFor="imp-dur">مدت محدود نشست (۵ تا ۳۰ دقیقه)</label>
+            <input id="imp-dur" className="input" type="number" min={5} max={30} required value={impDuration} onChange={(e) => setImpDuration(e.target.value)} />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={submitting}>
-            شروع نشست زمان‌دار و ثبت در دفتر رویداد
+            شروع نشست زمان‌دار
           </button>
         </form>
       </ManagedModal>

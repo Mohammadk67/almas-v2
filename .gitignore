@@ -4,6 +4,9 @@ dist/
 .env
 .env.*
 *.log
+output/
+playwright-report/
+test-results/
 STEP_*_OUTPUT.txt
 STEP_*_OUTPUT.md
 *.backup.json

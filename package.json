@@ -13,7 +13,10 @@
     "lint": "eslint src",
     "format:check": "prettier --check src",
     "db:migrate:remote": "wrangler d1 execute almas-v2-db --remote --file=migrations/0001_phase1_core.sql --yes",
-    "deploy": "npm run build:client && wrangler deploy"
+    "deploy": "npm run build:client && wrangler deploy",
+    "lint:css": "stylelint \"src/client/**/*.css\"",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test tests/responsive.spec.ts"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
@@ -23,14 +26,18 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@cloudflare/workers-types": "^4.20241127.0",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
     "concurrently": "^9.1.0",
     "eslint": "^10.17.0",
     "prettier": "^3.10.3",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0",
     "typescript": "^5.6.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^5.4.11",
