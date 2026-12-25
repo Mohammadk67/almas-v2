@@ -1,0 +1,17 @@
+name = "almas-v2"
+main = "src/server/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist/client"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "almas-v2-db"
+database_id = "8bb35168-b091-42fc-bdd9-78bb549c5f29"
+
+[triggers]
+crons = ["0 2 * * *"]
