@@ -66,12 +66,14 @@ export function RigsPanel({
               <article className="record-card" key={r.id}>
                 <div className="record-card-head">
                   <strong>{r.name}</strong>
-                  <span className="badge badge-primary" dir="ltr">{r.rigCode}</span>
+                  <span className="badge badge-primary code-ltr">{r.rigCode}</span>
                 </div>
                 <div className="record-card-grid">
                   <div className="record-row">
                     <span className="record-key">کارگاه فعلی</span>
-                    <span className="record-val">{r.workshopCode} — {r.workshopName}</span>
+                    <span className="record-val">
+                      <span className="code-ltr">{r.workshopCode}</span> — {r.workshopName}
+                    </span>
                   </div>
                   {r.model && (
                     <div className="record-row">
@@ -189,7 +191,7 @@ export function SpatialPanel({
             {points.map((p) => (
               <article className="record-card" key={p.id}>
                 <div className="record-card-head">
-                  <strong dir="ltr">{p.pointCode}</strong>
+                  <strong className="code-ltr">{p.pointCode}</strong>
                   <span className={`badge ${statusBadgeClass(p.status)}`}>
                     {POINT_STATUS_FA[p.status]}
                   </span>
@@ -197,21 +199,23 @@ export function SpatialPanel({
                 <div className="record-card-grid">
                   <div className="record-row">
                     <span className="record-key">نوع / کارگاه</span>
-                    <span className="record-val">{POINT_TYPE_FA[p.pointType]} — {p.workshopCode}</span>
+                    <span className="record-val">
+                      {POINT_TYPE_FA[p.pointType]} — <span className="code-ltr">{p.workshopCode}</span>
+                    </span>
                   </div>
                   <div className="record-row">
                     <span className="record-key">عمق / ارتفاع</span>
-                    <span className="record-val">
+                    <span className="record-val code-ltr">
                       {p.targetDepthM !== null ? `${p.currentDepthM}/${p.targetDepthM}m` : '—'} | Z:{p.elevationM}m
                     </span>
                   </div>
                   <div className="record-row">
                     <span className="record-key">WGS84</span>
-                    <span className="record-val" dir="ltr">{p.lat}, {p.lng}</span>
+                    <span className="record-val code-ltr">{p.lat}, {p.lng}</span>
                   </div>
                   <div className="record-row">
                     <span className="record-key">UTM (Z{p.utmZone})</span>
-                    <span className="record-val" dir="ltr">{p.utmX}, {p.utmY}</span>
+                    <span className="record-val code-ltr">{p.utmX}, {p.utmY}</span>
                   </div>
                 </div>
               </article>
@@ -295,7 +299,7 @@ export function StaffPanel({
               <article className="record-card" key={m.id}>
                 <div className="record-card-head">
                   <strong>{m.fullName}</strong>
-                  <span className="badge badge-primary" dir="ltr">{m.personnelCode}</span>
+                  <span className="badge badge-primary code-ltr">{m.personnelCode}</span>
                 </div>
                 <div className="record-card-grid">
                   <div className="record-row">
@@ -304,12 +308,14 @@ export function StaffPanel({
                   </div>
                   <div className="record-row">
                     <span className="record-key">کارگاه</span>
-                    <span className="record-val">{m.workshopCode} — {m.workshopName}</span>
+                    <span className="record-val">
+                      <span className="code-ltr">{m.workshopCode}</span> — {m.workshopName}
+                    </span>
                   </div>
                   {m.phone && (
                     <div className="record-row">
                       <span className="record-key">تماس</span>
-                      <span className="record-val" dir="ltr">{m.phone}</span>
+                      <span className="record-val code-ltr">{m.phone}</span>
                     </div>
                   )}
                 </div>

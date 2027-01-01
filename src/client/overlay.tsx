@@ -106,7 +106,7 @@ export function ManagedModal({
           <div className="card-title">{title}</div>
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline btn-sm btn-icon"
             onClick={closeOverlay}
             aria-label="بستن"
           >

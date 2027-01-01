@@ -854,9 +854,14 @@ function AlmasAppInner() {
             <div className="user-submeta">
               <span className="badge badge-primary">{user.roleTitleFa}</span>
               <span className="badge badge-success">
-                {user.scopeType === 'ALL'
-                  ? 'کل کارگاه‌ها'
-                  : `${user.workshopCode ?? ''} - ${user.workshopName ?? ''}`}
+                {user.scopeType === 'ALL' ? (
+                  'کل کارگاه‌ها'
+                ) : (
+                  <>
+                    <span className="code-ltr">{user.workshopCode ?? ''}</span>
+                    <span> - {user.workshopName ?? ''}</span>
+                  </>
+                )}
               </span>
             </div>
           </div>
@@ -928,7 +933,7 @@ function AlmasAppInner() {
                       <article className="record-card" key={w.id}>
                         <div className="record-card-head">
                           <strong>{w.name}</strong>
-                          <span className="badge badge-primary" dir="ltr">{w.code}</span>
+                          <span className="badge badge-primary code-ltr">{w.code}</span>
                         </div>
                         <div className="record-card-grid">
                           <div className="record-row">
@@ -1096,16 +1101,23 @@ function AlmasAppInner() {
                           </div>
                           <div className="record-row">
                             <span className="record-key">نام کاربری</span>
-                            <span className="record-val" dir="ltr">{u.username}</span>
+                            <span className="record-val code-ltr">{u.username}</span>
                           </div>
                           <div className="record-row">
                             <span className="record-key">کد پرسنلی</span>
-                            <span className="record-val" dir="ltr">{u.employeeCode}</span>
+                            <span className="record-val code-ltr">{u.employeeCode}</span>
                           </div>
                           <div className="record-row">
                             <span className="record-key">محدوده</span>
                             <span className="record-val">
-                              {u.scopeType === 'ALL' ? 'کل کارگاه‌ها' : `${u.workshopCode ?? ''} - ${u.workshopName ?? ''}`}
+                              {u.scopeType === 'ALL' ? (
+                                'کل کارگاه‌ها'
+                              ) : (
+                                <>
+                                  <span className="code-ltr">{u.workshopCode ?? ''}</span>
+                                  <span> - {u.workshopName ?? ''}</span>
+                                </>
+                              )}
                             </span>
                           </div>
                         </div>
@@ -1169,8 +1181,8 @@ function AlmasAppInner() {
                     {auditLogs.map((log) => (
                       <article className="record-card" key={log.id}>
                         <div className="record-card-head">
-                          <span className="badge badge-primary" dir="ltr">{log.action}</span>
-                          <span style={{ fontSize: '0.78rem', color: 'var(--color-muted)' }} dir="ltr">#{log.id}</span>
+                          <span className="badge badge-primary code-ltr">{log.action}</span>
+                          <span className="code-ltr" style={{ fontSize: '0.78rem', color: 'var(--color-muted)' }}>#{log.id}</span>
                         </div>
                         <div className="record-card-grid">
                           <div className="record-row">
@@ -1179,11 +1191,11 @@ function AlmasAppInner() {
                           </div>
                           <div className="record-row">
                             <span className="record-key">موجودیت</span>
-                            <span className="record-val" dir="ltr">{log.entityType}#{log.entityId}</span>
+                            <span className="record-val code-ltr">{log.entityType}#{log.entityId}</span>
                           </div>
                           <div className="record-row">
                             <span className="record-key">زمان</span>
-                            <span className="record-val" dir="ltr">{new Date(log.createdAt).toLocaleString('fa-IR')}</span>
+                            <span className="record-val code-ltr">{new Date(log.createdAt).toLocaleString('fa-IR')}</span>
                           </div>
                           {log.reason && (
                             <div className="record-row">
@@ -1255,17 +1267,17 @@ function AlmasAppInner() {
                       {snapshots.map((s) => (
                         <article className="record-card" key={s.id}>
                           <div className="record-card-head">
-                            <span className="badge badge-primary">{s.backupType}</span>
-                            <span dir="ltr" style={{ fontSize: '0.8rem' }}>{new Date(s.createdAt).toLocaleString('fa-IR')}</span>
+                            <span className="badge badge-primary code-ltr">{s.backupType}</span>
+                            <span className="code-ltr" style={{ fontSize: '0.8rem' }}>{new Date(s.createdAt).toLocaleString('fa-IR')}</span>
                           </div>
                           <div className="record-card-grid">
                             <div className="record-row">
                               <span className="record-key">نسخه</span>
-                              <span className="record-val" dir="ltr">{s.schemaVersion}</span>
+                              <span className="record-val code-ltr">{s.schemaVersion}</span>
                             </div>
                             <div className="record-row">
                               <span className="record-key">شمارش</span>
-                              <span className="record-val" dir="ltr">
+                              <span className="record-val code-ltr">
                                 W:{s.recordCounts.workshops ?? 0} | U:{s.recordCounts.users ?? 0} | A:{s.recordCounts.audit_logs ?? 0}
                               </span>
                             </div>
