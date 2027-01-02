@@ -698,39 +698,42 @@ export function GisMapPanel({
           <div>وضعیت: <strong>${POINT_STATUS_FA[p.status]}</strong></div>
           <div>عمق: <strong>${depthText}</strong></div>
           <div>ارتفاع: <strong>${p.elevationM} متر</strong></div>
-          <div dir="ltr" style="font-size: 0.78rem; color: #475569; margin-top: 4px;">
+          <div class="code-ltr" style="font-size: 0.78rem; color: #475569; margin-top: 4px;">
             WGS84: ${p.lat}, ${p.lng}<br/>
             UTM Z${p.utmZone}: ${p.utmX}, ${p.utmY}
           </div>
         </div>
       `;
 
+      const markerTitle = `${p.pointCode} (${POINT_TYPE_FA[p.pointType]})`;
       let layer: L.Layer;
       if (p.pointType === 'PIT') {
         const icon = L.divIcon({
           className: 'gis-shape-icon',
-          html: '<span class="gis-shape-pit"></span>',
-          iconSize: [16, 16],
-          iconAnchor: [8, 8]
+          html: '<span class="gis-marker-hit"><span class="gis-shape-pit"></span></span>',
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
         });
-        layer = L.marker([p.lat, p.lng], { icon, title: `${p.pointCode} (${POINT_TYPE_FA[p.pointType]})`, alt: `${p.pointCode} (${POINT_TYPE_FA[p.pointType]})` });
+        layer = L.marker([p.lat, p.lng], { icon, title: markerTitle, alt: markerTitle });
       } else if (p.pointType === 'TRENCH') {
         const icon = L.divIcon({
           className: 'gis-shape-icon',
-          html: '<span class="gis-shape-trench"></span>',
-          iconSize: [18, 12],
-          iconAnchor: [9, 6]
+          html: '<span class="gis-marker-hit"><span class="gis-shape-trench"></span></span>',
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
         });
-        layer = L.marker([p.lat, p.lng], { icon, title: `${p.pointCode} (${POINT_TYPE_FA[p.pointType]})`, alt: `${p.pointCode} (${POINT_TYPE_FA[p.pointType]})` });
+        layer = L.marker([p.lat, p.lng], { icon, title: markerTitle, alt: markerTitle });
       } else {
+        // نشانگر دایره‌ای با ناحیه لمسی ۴۴×۴۴ (ظاهر نشانه همان قطر قبلی است)
         const color = p.pointType === 'BOUNDARY' ? '#0284c7' : STATUS_COLOR[p.status];
-        layer = L.circleMarker([p.lat, p.lng], {
-          radius: p.pointType === 'BOREHOLE' ? 9 : 6,
-          color: '#ffffff',
-          weight: 2,
-          fillColor: color,
-          fillOpacity: 0.95
+        const size = p.pointType === 'BOREHOLE' ? 18 : 12;
+        const icon = L.divIcon({
+          className: 'gis-shape-icon',
+          html: `<span class="gis-marker-hit"><span class="gis-marker-dot" style="width:${size}px;height:${size}px;background:${color}"></span></span>`,
+          iconSize: [44, 44],
+          iconAnchor: [22, 22]
         });
+        layer = L.marker([p.lat, p.lng], { icon, title: markerTitle, alt: markerTitle });
       }
 
       layer.bindPopup(popupHtml);
@@ -1183,13 +1186,13 @@ export function GisMapPanel({
         {/* نوار مختصات زنده پایین نقشه (Lat/Lng/UTM + ثبت نقطه فقط با مجوز موجود) */}
         <div className="gis-coords-bar" data-map-coords-bar="true">
           <div className="gis-coords-values" dir="ltr">
-            <span>
+            <span className="code-ltr">
               <strong>Lat:</strong> {liveCoord.lat.toFixed(6)}
             </span>
-            <span>
+            <span className="code-ltr">
               <strong>Lng:</strong> {liveCoord.lng.toFixed(6)}
             </span>
-            <span>
+            <span className="code-ltr">
               <strong>UTM Z{liveCoord.zone}:</strong> {liveCoord.utmX}, {liveCoord.utmY}
             </span>
           </div>
